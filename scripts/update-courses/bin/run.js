@@ -6,10 +6,10 @@
 //   node bin/run.js --file a.xlsx --date 2026-07-29   내려받지 않고 로컬 파일로 만든다 (수동 복구용)
 //
 // 결과는 out/ 폴더에 남깁니다 (워크플로가 읽음):
-//   out/status        unchanged | changed | failed
+//   out/status        unchanged | changed | failed | unreachable (재시도해도 학과 서버에 닿지 못함)
 //   out/report.json   상세
 //   out/pr-body.md    changed일 때 PR 본문
-//   out/issue-body.md failed일 때 Issue 본문
+//   out/issue-body.md failed·unreachable일 때 Issue 본문
 //   out/source.xlsx   내려받은 원본
 
 const fs = require("node:fs");
@@ -131,7 +131,8 @@ async function main() {
 
 main().catch((error) => {
   const message = error?.stack || String(error);
-  writeOut("issue-body.md", issueBody({ post: error.post || null, error: error.message || message, result: error.result }));
-  finish("failed", { summary: error.message || message, error: message });
+  const unreachable = Boolean(error?.transient);
+  writeOut("issue-body.md", issueBody({ post: error.post || null, error: error.message || message, result: error.result, unreachable }));
+  finish(unreachable ? "unreachable" : "failed", { summary: error.message || message, error: message });
   process.exitCode = 1;
 });

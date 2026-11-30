@@ -34,9 +34,14 @@ function prBody({ post, sourceDate, titleDateUnchanged, previous, result, diff }
   return lines.join("\n");
 }
 
-function issueBody({ post, error, result }) {
+function issueBody({ post, error, result, unreachable = false }) {
   const lines = [];
   lines.push(`개설 과목 자동 업데이트가 실패했습니다. 사이트는 **기존 데이터를 그대로** 보여주고 있으니 급하지는 않습니다.`);
+  if (unreachable) {
+    const days = process.env.OUTAGE_DAYS || 3;
+    lines.push("");
+    lines.push(`> 학과 서버에 **${days}일 연속** 연결하지 못했습니다. 하루 이틀 연결이 안 되는 건 흔해서 그때는 Issue를 열지 않고, 이어질 때만 엽니다.`);
+  }
   lines.push("");
   lines.push(`- 게시물: ${post?.url || "(읽지 못함)"}`);
   if (post?.title) lines.push(`- 제목: ${post.title}`);
@@ -56,6 +61,7 @@ function issueBody({ post, error, result }) {
   lines.push("| xlsx 첨부가 없거나 2개 이상 | 학과가 파일을 다르게 올린 것. 게시물을 확인하고 필요하면 `sourcePostUid` 변경 |");
   lines.push("| 게시물 응답 오류(404/500) | 게시물이 옮겨졌는지 확인. 새 uid를 `data/course-schema.json`에 반영 |");
   lines.push("| 첨부가 xlsx가 아님(HTML 등) | 학과 사이트가 로그인을 요구하기 시작했을 수 있음. 개발자 확인 필요 |");
+  lines.push("| 학과 서버에 연결하지 못함(`fetch failed`, `UND_ERR_…`, `TimeoutError`, 응답 5xx) | 브라우저로 게시물이 열리는지 확인. 안 열리면 학과 서버 문제라 기다리면 됨(매일 자동 재시도). 브라우저로는 열리는데 계속 실패하면 학과 서버가 해외(GitHub) 접속을 막는 것일 수 있으니, 운영 문서의 \"급할 때\" 절차로 로컬에서 만들고 개발자에게 알림 |");
   lines.push("");
   lines.push("고친 뒤에는 Actions 탭 → **Update courses** → Run workflow 로 바로 다시 실행할 수 있습니다.");
   lines.push("");

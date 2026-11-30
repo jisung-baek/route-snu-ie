@@ -4,7 +4,8 @@ name: Update courses
 
 on:
   schedule:
-    - cron: "0 0 * * *" # 매일 09:00 KST
+    # 매일 06:17 KST. 정각(00:00 UTC)은 GitHub 스케줄이 몰려 4~8시간씩 늦게 시작됐다. 그래서 정각을 피한다.
+    - cron: "17 21 * * *"
   workflow_dispatch:
     inputs:
       force:
@@ -24,6 +25,8 @@ concurrency:
 
 env:
   LABEL: courses-update
+  # 학과 서버 연결 실패가 이 일수만큼 이어져야 Issue를 연다. 그 전에는 경고만 남기고 다음 날 다시 시도한다.
+  OUTAGE_DAYS: 3
 
 jobs:
   update:
@@ -32,9 +35,9 @@ jobs:
       run:
         working-directory: scripts/update-courses
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -60,12 +63,36 @@ jobs:
 
       - name: Save the downloaded file and report
         if: always() && steps.run.outcome != 'skipped'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: update-courses-${{ github.run_id }}
+          # 이름 끝의 결과(status)를 다음 실행이 읽어 연속 연결 실패 일수를 센다.
+          name: update-courses-${{ github.run_id }}-${{ steps.run.outputs.status || 'unknown' }}
           path: scripts/update-courses/out/
           if-no-files-found: ignore
           retention-days: 30
+
+      - name: Count consecutive days the department server was unreachable
+        id: outage
+        if: steps.run.outputs.status == 'unreachable'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          previous=$(gh api "repos/$REPO/actions/artifacts?per_page=100" --jq "
+            [.artifacts[] | select(.name | startswith(\"update-courses-\")) | select(.workflow_run.id != $RUN_ID)]
+            | sort_by(.created_at) | reverse | map(.name | endswith(\"-unreachable\"))
+            | (first(range(length) as \$i | select(.[\$i] | not) | \$i) // length)")
+          days=$((previous + 1))
+          echo "days=$days" >> "$GITHUB_OUTPUT"
+          summary=$(node -p "require('./scripts/update-courses/out/report.json').summary")
+          if [ "$days" -ge "$OUTAGE_DAYS" ]; then
+            echo "report=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "report=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=학과 서버 연결 실패 ${days}일째 (${OUTAGE_DAYS}일 연속이면 Issue)::$summary"
+          fi
 
       # 알림 대상은 .github/CODEOWNERS 한 곳에서 관리한다. 사람 계정은 리뷰어·담당자로, 팀(@org/team)은 리뷰어로만 지정할 수 있다.
       - name: Read maintainers from CODEOWNERS
@@ -109,7 +136,7 @@ jobs:
           fi
 
       - name: Open or update the failure issue
-        if: steps.run.outputs.status == 'failed'
+        if: steps.run.outputs.status == 'failed' || steps.outage.outputs.report == 'true'
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
