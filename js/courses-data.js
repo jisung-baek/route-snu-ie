@@ -6,9 +6,9 @@ window.COURSE_SOURCE = {
   "sourceDate": "2026-10-27",
   "sourceTitle": "향후 2년 개설 예정 교과목 목록(2026.10.27기준 업데이트)",
   "sourceUrl": "https://ie.snu.ac.kr/archive/?mod=document&uid=1613",
-  "sourceFile": "향후2년간표O-학과-홈페이지-게시-2026.10.xlsx",
-  "sourceFileSha256": "f4cb58faeb7466fc8ceff343832fb6167455b1f1b24b39ac4a7ad634001ff220",
-  "generatedAt": "2026-10-27T03:22:13.859Z",
+  "sourceFile": "향후2년간표O-학과-홈페이지-게시-2026.12.xlsx",
+  "sourceFileSha256": "3817f935c7f0b686897e092c8540b8e4bc665ddfffcdce5af140f81dd9174f2a",
+  "generatedAt": "2026-12-26T01:16:23.492Z",
   "terms": [
     "2023-2",
     "2024-1",
@@ -220,6 +220,10 @@ window.COURSE_SOURCE = {
           "O"
         ],
         [
+          "2027-1",
+          "O"
+        ],
+        [
           "2027-2",
           "O"
         ]
@@ -252,10 +256,6 @@ window.COURSE_SOURCE = {
         [
           "2026-1",
           "O"
-        ],
-        [
-          "2027-1",
-          "O_불확실"
         ]
       ]
     },
@@ -387,10 +387,6 @@ window.COURSE_SOURCE = {
         ],
         [
           "2026-1",
-          "O"
-        ],
-        [
-          "2027-1",
           "O"
         ]
       ]
@@ -748,6 +744,10 @@ window.COURSE_SOURCE = {
       "offerings": [
         [
           "2026-1",
+          "O(연합전공)"
+        ],
+        [
+          "2027-1",
           "O(연합전공)"
         ]
       ]
@@ -1283,6 +1283,10 @@ window.COURSE_SOURCE = {
         [
           "2026-1",
           "O"
+        ],
+        [
+          "2027-1",
+          "O"
         ]
       ]
     },
@@ -1522,17 +1526,6 @@ window.COURSE_SOURCE = {
     },
     {
       "category": "대학원",
-      "name": "수치최적화",
-      "type": "",
-      "offerings": [
-        [
-          "2027-1",
-          "O"
-        ]
-      ]
-    },
-    {
-      "category": "대학원",
       "name": "스케줄링이론및응용",
       "type": "",
       "offerings": [
@@ -1570,7 +1563,7 @@ window.COURSE_SOURCE = {
     },
     {
       "category": "대학원",
-      "name": "스마트서비스최적화",
+      "name": "서비스시스템최적화",
       "type": "",
       "offerings": [
         [
